@@ -33,7 +33,7 @@ class EventDate extends EventElement{
         super(dateInput);
     }
 
-    // Override do Set para verificação individual da Data
+    // Override do Setter para verificação individual da Data
     set name(newDate) {
         const dateText = String(newDate ?? "").trim();
 
@@ -46,7 +46,6 @@ class EventDate extends EventElement{
         // « Date », verificando se é uma Data efetivamente introduzida
         const [year, month, day] = dateText.split("-").map(Number);
         const date = new Date(year, month - 1, day);
-        console.log(date);
         const isReal = date.getFullYear() === year &&
                        date.getMonth() + 1 === month &&
                        date.getDate() === day;
@@ -60,16 +59,74 @@ class EventDate extends EventElement{
         super.name = dateText;
     }
 
-    // Permanece o mesmo get, já que não é necessário alterar
+    // Override do Getter para que não retorne undefined
     get name() {return super.name;}
 
     // Concretização da Data após o set efetivo, já verificado anteriormente
-    // no mesmo set
+    // no mesmo Setter
     get date(){
 
-        const [year, month, day] = this.name.split("/").map(Number);
-
+        const [year, month, day] = this.name.split("-").map(Number);
         return new Date(year, month - 1 , day);
 
     }
+}
+
+class Period extends EventElement {
+
+    // Mapa privado estático dos tempos para simplificar o uso a duas variáveis
+    static #TIMEMAP = {
+        Manhã: "09:00 - 13:00",
+        Tarde: "14:00 - 18:00",
+    };
+
+    constructor(time){
+        super(time);
+    }
+
+    // Override do Getter para que não retorne undefined
+    get name() {return super.name;}
+
+    // Override do Setter para verificar individualmente se o Período
+    // de tempo é válido de acordo com o apresentado
+    set name(newPeriod){
+        const periodText = String(newPeriod ?? "").trim();
+
+        // Confirmação apenas para verificar se o período introduzido
+        // é de facto um dos disponíveis, para eventual debug
+        const confirmation = Object.keys(Period.#TIMEMAP)
+                                   .find(key => key.toLowerCase() === periodText.toLowerCase());
+
+        if (!confirmation) {
+            throw new Error(`Período Inválido "${periodText}. Permitidos: ${Period.allowed.join(", ")}"`);
+        }
+
+        super.name = confirmation;
+    }
+
+    // Getter das horas para comparar futuramente á esquematização
+    get hours() {return Period.#TIMEMAP[this.name];}
+
+    // Getter apenas para retornar as possibilidades de Período
+    static get allowed() {return Object.keys(Period.#TIMEMAP);}
+
+    toString() {return `${this.name} (${this.hours})`;}
+
+}
+
+class Task extends EventElement {
+
+    #minimumPeople;
+
+    constructor(name, minimumPeople = 0){
+        super(name);
+        this.minimumPeople = minimumPeople;
+    }
+
+    get minimumPeople() {return this.#minimumPeople};
+
+    set minimumPeople(number){ 
+        // TODO
+    }
+
 }
