@@ -76,8 +76,8 @@ class Period extends EventElement {
 
     // Mapa privado estático dos tempos para simplificar o uso a duas variáveis
     static #TIMEMAP = {
-        Manhã: "09:00 - 13:00",
-        Tarde: "14:00 - 18:00",
+        "09:00 - 13:00": "Manhã",
+        "14:00 - 18:00": "Tarde",
     };
 
     constructor(time){
@@ -90,15 +90,15 @@ class Period extends EventElement {
     // Override do Setter para verificar individualmente se o Período
     // de tempo é válido de acordo com o apresentado
     set name(newPeriod){
-        const periodText = String(newPeriod ?? "").trim();
+        const periodText = String(newPeriod ?? "").replace(/\s+/g, "");
 
         // Confirmação apenas para verificar se o período introduzido
         // é de facto um dos disponíveis, para eventual debug
         const confirmation = Object.keys(Period.#TIMEMAP)
-                                   .find(key => key.toLowerCase() === periodText.toLowerCase());
+                                   .find(key => key.replace(/\s+/g, "") === periodText);
 
         if (!confirmation) {
-            throw new Error(`Período Inválido "${periodText}. Permitidos: ${Period.allowed.join(", ")}"`);
+            throw new Error(`"Período Inválido. Permitidos: ${Object.keys(Period.#TIMEMAP).join(", ")}"`);
         }
 
         super.name = confirmation;
@@ -126,7 +126,47 @@ class Task extends EventElement {
     get minimumPeople() {return this.#minimumPeople};
 
     set minimumPeople(number){ 
-        // TODO
+
+        const numberPeople = Number(number);
+
+        if(!Number.isInteger(numberPeople)){
+            throw new Error("Número de Pessoas tem de ser um valor inteiro.");
+        }
+
+        if(numberPeople < 0){
+            throw new Error("Número de Pessoas não pode ser negativo.")
+        }
+
+        this.#minimumPeople = numberPeople;
+
+    }
+
+    isComplete(count){
+        return count >= this.#minimumPeople;
+    }
+
+}
+
+class Person extends EventElement{
+
+    static MAX_NAME_LENGHT = 30;
+
+    constructor(name){
+        super(name);
+    }
+
+    get name() {return super.name;}
+
+    set name(newName) {
+        
+        const nameText = String(newName ?? "").trim().replace(/\s+/g, "");
+
+        if(nameText.length > Person.MAX_NAME_LENGHT){
+            throw new Error("O nome ultrapassa o limite de 30 caractéres.");
+        }
+
+        super.name = nameText;
+
     }
 
 }
